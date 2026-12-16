@@ -11,6 +11,13 @@ if (process.env.SCREENDANCE_USER_DATA_DIR) {
 	const devUserDataPath = path.join(app.getPath("appData"), "Screendance App-dev");
 	app.setPath("userData", devUserDataPath);
 	app.setPath("sessionData", path.join(devUserDataPath, "session"));
+} else if (app.isPackaged) {
+	// 1.8.0 renamed the app to "Screendance Legacy" (the native rewrite takes the
+	// "Screendance App" name). Keep the pre-rename data folder so presets,
+	// projects, recordings, trusted paths and localStorage survive the rename.
+	const legacyUserDataPath = path.join(app.getPath("appData"), "Screendance App");
+	app.setPath("userData", legacyUserDataPath);
+	app.setPath("sessionData", legacyUserDataPath);
 }
 
 export const USER_DATA_PATH = app.getPath("userData");

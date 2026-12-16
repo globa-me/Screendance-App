@@ -11,7 +11,7 @@
     "node_modules/uiohook-napi/**",
     "electron/native/**"
   ],
-  "productName": "Screendance App",
+  "productName": "Screendance Legacy",
   "npmRebuild": true,
   "buildDependenciesFromSource": true,
   "compression": "normal",
@@ -66,9 +66,9 @@
     "icon": "icons/icons/mac/icon.icns",
     "artifactName": "${productName}-${arch}.${ext}",
     "extendInfo": {
-      "NSAudioCaptureUsageDescription": "Screendance App needs audio capture permission to record system audio.",
-      "NSCameraUsageDescription": "Screendance App needs camera access to record webcam video.",
-      "NSMicrophoneUsageDescription": "Screendance App needs microphone access to record voice audio.",
+      "NSAudioCaptureUsageDescription": "Screendance Legacy needs audio capture permission to record system audio.",
+      "NSCameraUsageDescription": "Screendance Legacy needs camera access to record webcam video.",
+      "NSMicrophoneUsageDescription": "Screendance Legacy needs microphone access to record voice audio.",
       "NSCameraUseContinuityCameraDeviceType": true,
       "com.apple.security.device.audio-input": true
     }

@@ -367,6 +367,18 @@ interface Window {
 			videoData: ArrayBuffer,
 			fileName: string,
 		) => Promise<{ success: boolean; path?: string; message?: string }>;
+		/** Webcam layer written to disk during the take (see streamingFileWriter.ts). */
+		openRecordingStream: (
+			fileName: string,
+		) => Promise<{ success: boolean; streamId?: string; path?: string; message?: string }>;
+		appendRecordingStream: (
+			streamId: string,
+			chunk: Uint8Array,
+		) => Promise<{ success: boolean; bytesWritten?: number; message?: string }>;
+		closeRecordingStream: (
+			streamId: string,
+		) => Promise<{ success: boolean; path?: string; message?: string }>;
+		abortRecordingStream: (streamId: string) => Promise<{ success: boolean }>;
 		storeMicrophoneSidecar: (
 			audioData: ArrayBuffer,
 			videoPath: string,

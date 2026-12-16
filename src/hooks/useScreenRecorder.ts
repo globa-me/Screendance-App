@@ -21,6 +21,13 @@ import {
 	selectWebcamRecordingMimeType,
 } from "./recordingMimeType";
 import { HiddenRangeTracker, LiveWebcamCompositor, type TimeRange } from "./liveWebcamCompositor";
+import { StreamingRecordingWriter } from "./streamingRecordingWriter";
+import {
+	buildWebcamConstraints,
+	getWebcamResolution,
+	loadWebcamResolutionId,
+	WEBCAM_FRAME_RATE,
+} from "./webcamConstraints";
 import { createMicrophoneDeviceOptions } from "./useMicrophoneDevices";
 
 const TARGET_FRAME_RATE = 60;
@@ -46,24 +53,8 @@ const RECORDING_FILE_PREFIX = "recording-";
 const VIDEO_FILE_EXTENSION = ".webm";
 const AUDIO_BITRATE_VOICE = 128_000;
 const AUDIO_BITRATE_SYSTEM = 192_000;
-const WEBCAM_BITRATE = 8_000_000;
-const WEBCAM_WIDTH = 1280;
-const WEBCAM_HEIGHT = 720;
-const WEBCAM_FRAME_RATE = 30;
 const WEBCAM_RECONNECT_ATTEMPTS = 20;
 const WEBCAM_RECONNECT_DELAY_MS = 1500;
-
-function buildWebcamConstraints(deviceId: string | undefined): MediaStreamConstraints {
-	const video = {
-		width: { ideal: WEBCAM_WIDTH },
-		height: { ideal: WEBCAM_HEIGHT },
-		frameRate: { ideal: WEBCAM_FRAME_RATE, max: WEBCAM_FRAME_RATE },
-	};
-	return {
-		video: deviceId ? { ...video, deviceId: { exact: deviceId } } : video,
-		audio: false,
-	};
-}
 const WEBCAM_SUFFIX = "-webcam";
 const MICROPHONE_FALLBACK_ERROR_TOAST_ID = "recording-microphone-fallback-error";
 const MICROPHONE_SIDECAR_ERROR_TOAST_ID = "recording-microphone-sidecar-error";
@@ -404,6 +395,8 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 	const audioLevelSourceKinds = useRef({ system: false, microphone: false });
 	const chunks = useRef<Blob[]>([]);
 	const webcamChunks = useRef<Blob[]>([]);
+	/** Writes MP4 webcam chunks to disk during the take (in-memory chunks are only the WebM fallback). */
+	const webcamDiskWriter = useRef<StreamingRecordingWriter | null>(null);
 	const startTime = useRef<number>(0);
 	const webcamStartTime = useRef<number | null>(null);
 	const webcamTimeOffsetMs = useRef(0);
@@ -1217,32 +1210,61 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			const mimeType = selectWebcamMimeType();
 			webcamChunks.current = [];
 			resolvedWebcamPath.current = null;
+			const webcamFileNameFor = (mime: string | undefined) =>
+				`${RECORDING_FILE_PREFIX}${recordingSessionTimestamp.current ?? Date.now()}${WEBCAM_SUFFIX}${getVideoExtensionForMimeType(mime)}`;
 			webcamStopPromise.current = new Promise((resolve) => {
 				webcamStopResolver.current = resolve;
 			});
 			pendingWebcamPathPromise.current = webcamStopPromise.current;
 
 			const recorder = new MediaRecorder(recordStream, {
-				videoBitsPerSecond: WEBCAM_BITRATE,
+				videoBitsPerSecond: getWebcamResolution(loadWebcamResolutionId()).bitsPerSecond,
 				...(mimeType ? { mimeType } : {}),
 			});
 
 			webcamRecorder.current = recorder;
+			// Fragmented MP4 chunks concatenate into a valid file, so they go to disk
+			// as they arrive. WebM needs fixWebmDuration over the whole blob at stop.
+			const recordedMimeType = recorder.mimeType || mimeType;
+			const diskWriter =
+				!isWebmMimeType(recordedMimeType) &&
+				typeof window.electronAPI?.openRecordingStream === "function"
+					? new StreamingRecordingWriter(window.electronAPI, () =>
+							webcamFileNameFor(recordedMimeType),
+						)
+					: null;
+			webcamDiskWriter.current = diskWriter;
 			recorder.ondataavailable = (event) => {
 				if (event.data && event.data.size > 0) {
-					webcamChunks.current.push(event.data);
+					if (diskWriter) diskWriter.append(event.data);
+					else webcamChunks.current.push(event.data);
 				}
 			};
 			recorder.onerror = () => {
 				webcamStopResolver.current?.(null);
 				webcamStopResolver.current = null;
+				// Keep what reached the disk; onstop (if it still fires) finds it settled.
+				if (diskWriter) {
+					void diskWriter.finish().then(({ path, warnings }) => {
+						recordingWarnings.current.push(...warnings);
+						if (path)
+							recordingWarnings.current.push(
+								`Webcam recording stopped early; partial file kept: ${path}`,
+							);
+					});
+				}
 			};
 			recorder.onstop = async () => {
-				const sessionTimestamp = recordingSessionTimestamp.current ?? Date.now();
 				const webcamMimeType = recorder.mimeType || mimeType;
-				const webcamFileName = `${RECORDING_FILE_PREFIX}${sessionTimestamp}${WEBCAM_SUFFIX}${getVideoExtensionForMimeType(webcamMimeType)}`;
+				const webcamFileName = webcamFileNameFor(webcamMimeType);
 
 				try {
+					if (diskWriter) {
+						const { path, warnings } = await diskWriter.finish();
+						recordingWarnings.current.push(...warnings);
+						webcamStopResolver.current?.(path);
+						return;
+					}
 					if (webcamChunks.current.length === 0) {
 						webcamStopResolver.current?.(null);
 						return;
@@ -1279,6 +1301,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 				} finally {
 					webcamStopResolver.current = null;
 					webcamRecorder.current = null;
+					if (webcamDiskWriter.current === diskWriter) webcamDiskWriter.current = null;
 					webcamStartTime.current = null;
 					webcamCompositor.current?.dispose();
 					webcamCompositor.current = null;
@@ -1351,12 +1374,9 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 	 * camera can change while a native recording is paused.
 	 */
 	const createWebcamCompositorStream = useCallback(async (cameraStream: MediaStream) => {
-		const settings = cameraStream.getVideoTracks()[0]?.getSettings() ?? {};
-		const compositor = new LiveWebcamCompositor(
-			settings.width ?? WEBCAM_WIDTH,
-			settings.height ?? WEBCAM_HEIGHT,
-			WEBCAM_FRAME_RATE,
-		);
+		// The camera runs in its full frame; the file gets the chosen size.
+		const output = getWebcamResolution(loadWebcamResolutionId());
+		const compositor = new LiveWebcamCompositor(output.width, output.height, WEBCAM_FRAME_RATE);
 		compositor.onCameraEnded = (endedStream) => {
 			void reconnectWebcamCamera(compositor, endedStream);
 		};
@@ -2729,6 +2749,9 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			webcamStopPromise.current = null;
 			webcamRecorder.current = null;
 			webcamChunks.current = [];
+			const cancelledWebcamWriter = webcamDiskWriter.current;
+			webcamDiskWriter.current = null;
+			if (cancelledWebcamWriter) await cancelledWebcamWriter.abort();
 			webcamStartTime.current = null;
 			webcamTimeOffsetMs.current = 0;
 			pendingWebcamPathPromise.current = null;

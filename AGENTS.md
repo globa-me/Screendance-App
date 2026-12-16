@@ -1,5 +1,19 @@
 # Agent Notes
 
+## Renamed to Screendance Legacy — 1.8.0 (2026-12-16)
+
+This Electron app is now **Screendance Legacy** (`docs/releases/v1.8.0.md`).
+The name "Screendance App" belongs to the native Swift rewrite in
+`../ScreendanceApp` (clean room: do not copy code/assets from here into it).
+Bundle id `dev.screendance.app` and the data folder
+`~/Library/Application Support/Screendance App` are intentionally unchanged
+(`electron/appPaths.ts`, `cli/client.ts`). Older notes below say "Screendance
+App" for this app; that is history.
+
+The bundled FFmpeg is built from source without nonfree
+(`scripts/build-macos-ffmpeg.mjs`, `docs/releasing/ffmpeg.md`); the prebuilt
+ffmpeg-static binary is no longer shipped.
+
 ## Intel (x64) support discontinued — 2026-11-03
 
 The owner discontinued macOS Intel support. 1.7.1 is the last x64 release and
@@ -101,6 +115,90 @@ modify/re-sign those bundles. Changes in 1.7.3:
   A dev Electron started from an agent gets no camera frames (TCC attributes
   it to the agent, which lacks the camera entitlement); the HUD is visible in
   screenshots only with `hud-overlay-settings.json` `hiddenFromCapture:false`.
+
+## Webcam written to disk during the take (2026-12-09, unreleased)
+
+On 2026-12-09 a 1 h 04 min take (`recording-1796812996931`) kept screen + mic
+but lost the whole webcam: the HUD renderer buffered every MediaRecorder chunk
+in memory and sent one ~3.9 GB ArrayBuffer (8 Mbit/s) via `store-recorded-video`
+at stop, which failed; the editor showed "Запись готова с ограничениями". The
+buffer died with the HUD window, so that footage is unrecoverable.
+
+Fix (branch `screendance/window-close-pause`; built and notarized as local
+1.7.4 in `release/notarized-v1.7.4`, see `docs/releases/v1.7.4.md`; installed
+in /Applications on 2026-12-09; not published on GitHub; never modify/re-sign those bundles): MP4
+webcam chunks are appended to `recording-<ts>-webcam.mp4` as they arrive —
+renderer `src/hooks/streamingRecordingWriter.ts` (lazy open on first chunk,
+ordered queue, `finish()` still writes chunks queued before it, `abort()` on
+cancel deletes the file) and main `electron/ipc/recording/streamingFileWriter.ts`
+(IPC `recording-stream-open/append/close/abort`; only
+`recording-<digits>-webcam.(mp4|webm)` in the recordings dir, opened `wx`, never
+overwrites; close runs the same `finalizeStoredVideo` as `store-recorded-video`).
+A failed append keeps the part already written and adds an "incomplete" warning.
+WebM (non-mac fallback) still uses the in-memory path because it needs
+`fixWebmDuration` over the whole blob. Covered by unit tests only; a real
+long take with a camera has not been recorded with this build yet (an agent-run
+dev Electron gets no camera frames, see 1.7.3 notes).
+
+## Webcam resolution (1.7.5–1.7.7, 2026-12-09, local, not on GitHub)
+
+Read `docs/releases/v1.7.7.md` (and v1.7.5/v1.7.6 for history). Rules:
+the camera is opened only in a native full-frame mode (`buildWebcamConstraints`:
+ideal 1920×1440, `resizeMode: "none"`), identically by the HUD preview and the
+recorder (Chromium/macOS shares one format per device, first opener wins).
+Never request a smaller camera mode: non-native sizes come back as a Chromium
+centre crop, which zoomed the iPhone image in 1.7.5–1.7.6. The HUD popover's
+resolution selector (pre-take, localStorage `screendance.hud.webcamResolution`,
+default 4:3 1280×960) only sets the compositor's output size and bitrate
+(12 Mbit/s for 1920-wide, else 8).
+
+## Editor preview audio silent until restart (2026-12-10, source only)
+
+On 2026-12-10 the editor played no sound for the take `РЕКЛАМА 10 12` until the
+app was restarted (output was AirPods Pro via Bluetooth). Source/mic preview
+audio plays through plain `HTMLAudioElement`s, but `useAudioPreviewSync` still
+awaited `AudioContext.resume()` before every `play()` although nothing was
+routed through Web Audio since the pitch fix (commit 4c1a6317). After an
+output-device change that promise can stay pending (Chromium "interrupted"
+context), and the shared pending promise blocked every later Play. The unused
+AudioContext/master gain were removed; elements now play directly. Guarded by
+`useAudioPreviewSync.test.ts` (source-level, Vitest has no DOM). Not yet in a
+build; not verified with a real AirPods switch.
+
+## Microphone drifting ahead of video on long takes (2026-12-15, local 1.7.8)
+
+The take `РЕКЛАМА 10 12` (`recording-1796827821575`, 50 min) had the voice
+ahead of the picture, growing towards the end (~0.5 s by minute 45; measured by
+cross-correlating mouth motion in the webcam with mic loudness, same in the
+source files and the export, so export/preview are not the cause). Cause: the
+native helper writes mic (and system audio) through AVAssetWriter, which writes
+samples back to back and IGNORES timestamp gaps (verified with a test writer:
+10 s of audio with 1 s of gaps came out 10.05 s). The mic's sample clock ran
+~135–150 ppm slow against the host clock (mic files of all long takes are short
+by the same ratio: −0.35 s/50 min, −0.5 s/65 min), and lost buffers
+(`isReadyForMoreMediaData == false`) also shifted everything after them.
+
+Fix: `electron/native/AudioTimelineCorrector.swift` (compiled into
+`recordly-screencapturekit-helper`; `scripts/build-native-helpers.mjs` stages
+the recorder as `main.swift` plus `extraSources`). Every audio buffer is planned
+against the written sample count: drift within ±15 ms is absorbed by resampling
+the buffer by ≤1 frame per 256 (inaudible), larger gaps get silence, overlaps
+are trimmed; written buffers get contiguous timestamps. At stop the helper
+prints `AUDIO_TIMELINE {...}` per track, logged by main to `screendance.log`
+as `[native-capture] AUDIO_TIMELINE`. Tests: `npm run test:native-audio`
+(includes an end-to-end AVAssetWriter check). Not verified with a real long take
+yet: check the `AUDIO_TIMELINE` line (expect `stretchedInFrames` ≈ 0.00014 ×
+seconds × 48000 for this mic) and lip sync after the next 30+ min recording.
+A constant ~0.1 s webcam lag (camera pipeline) may remain; it does not grow.
+
+Built, notarized (app + DMG), finalized and installed as local 1.7.8 on
+2026-12-15 (`release/notarized-v1.7.8`, `docs/releases/v1.7.8.md`; not on
+GitHub; never modify/re-sign those bundles).
+
+The existing take was repaired by hand: its mic was resampled by 145 ppm
+(`asetrate=47993.041,aresample=48000`, `aac_at`); the original is kept as
+`recording-1796827821575.mic-original-before-drift-fix.m4a` in the recordings
+folder. The already exported `~/Downloads/рекл старт.mp4` still has the drift.
 
 ## CLI/MCP automation
 

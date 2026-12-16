@@ -2,7 +2,7 @@
  * Extension Marketplace — Main Process
  *
  * Handles fetching, downloading, and installing extensions from the
- * Screendance App marketplace API. Also provides admin review endpoints.
+ * Screendance Legacy marketplace API. Also provides admin review endpoints.
  */
 
 import { createWriteStream, existsSync } from "node:fs";
@@ -65,7 +65,7 @@ function getMarketplaceUrl(): string {
 	if (process.env.SCREENDANCE_MARKETPLACE_URL) return process.env.SCREENDANCE_MARKETPLACE_URL;
 	if (!MARKETPLACE_API_BASE) {
 		throw new Error(
-			"Screendance App extension marketplace is not configured. Set SCREENDANCE_MARKETPLACE_URL to enable marketplace browsing.",
+			"Screendance Legacy extension marketplace is not configured. Set SCREENDANCE_MARKETPLACE_URL to enable marketplace browsing.",
 		);
 	}
 	return MARKETPLACE_API_BASE;

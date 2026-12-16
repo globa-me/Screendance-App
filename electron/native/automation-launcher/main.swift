@@ -18,13 +18,13 @@ guard let data = try? Data(contentsOf: infoURL),
       let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
       let name = info["CFBundleExecutable"] as? String,
       !name.isEmpty, !name.contains("/"), name != executable.lastPathComponent else {
-    fail("Run the CLI installed inside Screendance App.app, or reinstall its link.")
+    fail("Run the CLI installed inside Screendance Legacy.app, or reinstall its link.")
 }
 let runtime = contents.appendingPathComponent("MacOS").appendingPathComponent(name)
 let script = contents.appendingPathComponent("Resources/automation/screendance.mjs")
 guard FileManager.default.isExecutableFile(atPath: runtime.path),
       FileManager.default.fileExists(atPath: script.path) else {
-    fail("The bundled automation runtime is missing; reinstall Screendance App.")
+    fail("The bundled automation runtime is missing; reinstall Screendance Legacy.")
 }
 setenv("ELECTRON_RUN_AS_NODE", "1", 1)
 setenv("SCREENDANCE_APP_BUNDLE", bundle.path, 1)

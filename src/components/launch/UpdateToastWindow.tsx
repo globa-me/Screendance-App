@@ -48,15 +48,15 @@ function getToastTitle(payload: UpdateToastPayload) {
 
 	switch (payload.phase) {
 		case "available":
-			return `Screendance App ${payload.version} is available`;
+			return `Screendance Legacy ${payload.version} is available`;
 		case "downloading":
-			return `Installing Screendance App ${payload.version}`;
+			return `Installing Screendance Legacy ${payload.version}`;
 		case "ready":
-			return `Screendance App ${payload.version} is ready`;
+			return `Screendance Legacy ${payload.version} is ready`;
 		case "error":
 			return payload.primaryAction === "retry-check"
 				? "Could not check for updates"
-				: `Screendance App ${payload.version} needs attention`;
+				: `Screendance Legacy ${payload.version} needs attention`;
 	}
 }
 

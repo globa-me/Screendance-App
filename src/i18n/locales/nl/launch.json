@@ -50,8 +50,8 @@
 			"checkingTitle": "Controleren op updates...",
 			"downloadingTitle": "Update downloaden...",
 			"errorTitle": "Updatecontrole mislukt. Klik om opnieuw te proberen.",
-			"upToDateTitle": "Screendance App {{version}} is up-to-date.",
-			"availableTitle": "Screendance App {{version}} is beschikbaar.",
+			"upToDateTitle": "Screendance Legacy {{version}} is up-to-date.",
+			"availableTitle": "Screendance Legacy {{version}} is beschikbaar.",
 			"availableGenericTitle": "Er is een update beschikbaar."
 		},
 		"audioMonitor": "Recording audio",
@@ -76,10 +76,10 @@
 		"share": "Delen"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "Screendance App heeft toestemming voor schermopname nodig voordat je begint. Systeeminstellingen zijn geopend. Schakel het in, sluit Screendance App en open het opnieuw.",
-		"screenRecordingMissing": "Toestemming voor schermopname ontbreekt nog. Systeeminstellingen zijn opnieuw geopend. Schakel het in, sluit Screendance App en open het opnieuw voordat je opneemt.",
-		"accessibilityNeeded": "Screendance App heeft ook toegankelijkheidstoestemming nodig voor cursortracking. Systeeminstellingen zijn geopend. Schakel het in, sluit Screendance App en open het opnieuw.",
-		"accessibilityMissing": "Toegankelijkheidstoestemming ontbreekt nog. Systeeminstellingen zijn opnieuw geopend. Schakel het in, sluit Screendance App en open het opnieuw voordat je opneemt.",
+		"screenRecordingNeeded": "Screendance Legacy heeft toestemming voor schermopname nodig voordat je begint. Systeeminstellingen zijn geopend. Schakel het in, sluit Screendance Legacy en open het opnieuw.",
+		"screenRecordingMissing": "Toestemming voor schermopname ontbreekt nog. Systeeminstellingen zijn opnieuw geopend. Schakel het in, sluit Screendance Legacy en open het opnieuw voordat je opneemt.",
+		"accessibilityNeeded": "Screendance Legacy heeft ook toegankelijkheidstoestemming nodig voor cursortracking. Systeeminstellingen zijn geopend. Schakel het in, sluit Screendance Legacy en open het opnieuw.",
+		"accessibilityMissing": "Toegankelijkheidstoestemming ontbreekt nog. Systeeminstellingen zijn opnieuw geopend. Schakel het in, sluit Screendance Legacy en open het opnieuw voordat je opneemt.",
 		"selectSource": "Selecteer een bron om op te nemen",
 		"systemAudioUnavailable": "Systeemaudio is niet beschikbaar voor deze bron. De opname gaat verder zonder systeemaudio.",
 		"microphoneDenied": "Microfoontoegang is geweigerd. De opname gaat verder zonder microfoonaudio.",

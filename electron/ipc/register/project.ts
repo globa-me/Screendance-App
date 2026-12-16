@@ -347,11 +347,11 @@ export function registerProjectHandlers() {
 				const defaultName = `${safeName}.${PROJECT_FILE_EXTENSION}`;
 
 				const result = await dialog.showSaveDialog({
-					title: "Save Screendance App Project",
+					title: "Save Screendance Legacy Project",
 					defaultPath: path.join(projectsDir, defaultName),
 					filters: [
 						{
-							name: "Screendance App Project (.scrdance or .recordly)",
+							name: "Screendance Legacy Project (.scrdance or .recordly)",
 							extensions: PROJECT_FILE_EXTENSIONS,
 						},
 						{ name: "JSON", extensions: ["json"] },
@@ -486,11 +486,11 @@ export function registerProjectHandlers() {
 		try {
 			const projectsDir = await getProjectsDir();
 			const result = await dialog.showOpenDialog({
-				title: "Open Screendance App Project",
+				title: "Open Screendance Legacy Project",
 				defaultPath: projectsDir,
 				filters: [
 					{
-						name: "Screendance App Project",
+						name: "Screendance Legacy Project",
 						extensions: [...PROJECT_FILE_EXTENSIONS, ...LEGACY_PROJECT_FILE_EXTENSIONS],
 					},
 					{ name: "JSON", extensions: ["json"] },

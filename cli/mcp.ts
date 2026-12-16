@@ -12,7 +12,7 @@ export async function serveMcp(options: ClientOptions): Promise<Server> {
 		{
 			capabilities: { tools: {} },
 			instructions:
-				"Control the locally running Screendance App. Start with app_status and app_capabilities, inspect the live document before acting, and use preview_render to review the composed frame. Enable automation in the app first. preview_render uses source-media time, changes the playhead, and writes a new PNG without overwriting files. The application owns its lifetime and remains open when this server exits.",
+				"Control the locally running Screendance Legacy. Start with app_status and app_capabilities, inspect the live document before acting, and use preview_render to review the composed frame. Enable automation in the app first. preview_render uses source-media time, changes the playhead, and writes a new PNG without overwriting files. The application owns its lifetime and remains open when this server exits.",
 		},
 	);
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({

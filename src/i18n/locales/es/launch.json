@@ -50,8 +50,8 @@
 			"checkingTitle": "Buscando actualizaciones...",
 			"downloadingTitle": "Descargando actualización...",
 			"errorTitle": "La comprobación de actualizaciones falló. Haz clic para reintentar.",
-			"upToDateTitle": "Screendance App {{version}} está actualizado.",
-			"availableTitle": "Screendance App {{version}} está disponible.",
+			"upToDateTitle": "Screendance Legacy {{version}} está actualizado.",
+			"availableTitle": "Screendance Legacy {{version}} está disponible.",
 			"availableGenericTitle": "Hay una actualización disponible."
 		},
 		"audioMonitor": "Recording audio",
@@ -76,10 +76,10 @@
 		"share": "Compartir"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "Screendance App necesita permiso de grabación de pantalla antes de comenzar. Se ha abierto Configuración del sistema. Después de habilitarlo, cierra y vuelve a abrir Screendance App.",
-		"screenRecordingMissing": "El permiso de grabación de pantalla aún falta. Se ha abierto Configuración del sistema nuevamente. Habilítalo, luego cierra y vuelve a abrir Screendance App antes de grabar.",
-		"accessibilityNeeded": "Screendance App también necesita permiso de accesibilidad para el seguimiento del cursor. Se ha abierto Configuración del sistema. Después de habilitarlo, cierra y vuelve a abrir Screendance App.",
-		"accessibilityMissing": "El permiso de accesibilidad aún falta. Se ha abierto Configuración del sistema nuevamente. Habilítalo, luego cierra y vuelve a abrir Screendance App antes de grabar.",
+		"screenRecordingNeeded": "Screendance Legacy necesita permiso de grabación de pantalla antes de comenzar. Se ha abierto Configuración del sistema. Después de habilitarlo, cierra y vuelve a abrir Screendance Legacy.",
+		"screenRecordingMissing": "El permiso de grabación de pantalla aún falta. Se ha abierto Configuración del sistema nuevamente. Habilítalo, luego cierra y vuelve a abrir Screendance Legacy antes de grabar.",
+		"accessibilityNeeded": "Screendance Legacy también necesita permiso de accesibilidad para el seguimiento del cursor. Se ha abierto Configuración del sistema. Después de habilitarlo, cierra y vuelve a abrir Screendance Legacy.",
+		"accessibilityMissing": "El permiso de accesibilidad aún falta. Se ha abierto Configuración del sistema nuevamente. Habilítalo, luego cierra y vuelve a abrir Screendance Legacy antes de grabar.",
 		"selectSource": "Por favor selecciona una fuente para grabar",
 		"systemAudioUnavailable": "El audio del sistema no está disponible para esta fuente. La grabación continuará sin audio del sistema.",
 		"microphoneDenied": "Se denegó el acceso al micrófono. La grabación continuará sin audio del micrófono.",

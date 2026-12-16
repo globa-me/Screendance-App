@@ -1,6 +1,6 @@
 {
 	"name": "screendance-app",
-	"productName": "Screendance App",
+	"productName": "Screendance Legacy",
 	"description": "A macOS fork of Recordly for optimized screen recording workflows on Apple Silicon and Intel Macs.",
 	"author": "globa-me",
 	"homepage": "https://zakharov.asia",
@@ -12,7 +12,7 @@
 		"url": "https://github.com/globa-me/Screendance-App/issues"
 	},
 	"private": true,
-	"version": "1.7.3",
+	"version": "1.8.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite --config vite.config.ts",
@@ -47,6 +47,7 @@
 		"release:create": "node scripts/create-release.mjs",
 		"test": "vitest --run",
 		"test:watch": "vitest",
+		"test:native-audio": "node scripts/test-native-audio-timeline.mjs",
 		"build:automation:launcher": "node scripts/build-automation-launcher.mjs"
 	},
 	"dependencies": {

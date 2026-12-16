@@ -93,7 +93,7 @@ export async function isTrustedWhisperExecutablePath(filePath: string): Promise<
 export class UntrustedWhisperExecutableError extends Error {
 	constructor() {
 		super(
-			"This Whisper executable was not selected in Screendance App. Choose it again with the Whisper executable picker.",
+			"This Whisper executable was not selected in Screendance Legacy. Choose it again with the Whisper executable picker.",
 		);
 		this.name = "UntrustedWhisperExecutableError";
 	}
@@ -154,7 +154,7 @@ export async function resolveWhisperExecutablePath(
 	}
 
 	throw new Error(
-		"No Whisper runtime was found. Screendance App looked for a bundled binary first, then checked common system install locations.",
+		"No Whisper runtime was found. Screendance Legacy looked for a bundled binary first, then checked common system install locations.",
 	);
 }
 

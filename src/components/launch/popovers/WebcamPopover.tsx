@@ -8,6 +8,7 @@ import { useScopedT } from "@/contexts/I18nContext";
 import { DropdownItem, HudPopover } from "./PopoverScaffold";
 import { useLaunchPopoverCoordinator } from "./LaunchPopoverCoordinator";
 import type { DeviceOption } from "./launchPopoverTypes";
+import { WEBCAM_RESOLUTIONS, type WebcamResolutionId } from "@/hooks/webcamConstraints";
 import type { ReactElement } from "react";
 
 const POPOVER_ID = "webcam";
@@ -26,6 +27,7 @@ export function WebcamPopover({
 	webcamDeviceId,
 	selectedVideoDeviceId,
 	onSelectVideoDevice,
+	webcamResolution,
 }: {
 	trigger: ReactElement;
 	disabled?: boolean;
@@ -40,6 +42,11 @@ export function WebcamPopover({
 	webcamDeviceId?: string;
 	selectedVideoDeviceId?: string;
 	onSelectVideoDevice: (deviceId: string) => void;
+	/** Shown only before a take: the camera mode cannot change while recording. */
+	webcamResolution?: {
+		value: WebcamResolutionId;
+		onChange: (id: WebcamResolutionId) => void;
+	};
 }) {
 	const t = useScopedT("launch");
 	const { isOpen, requestOpen, requestClose } = useLaunchPopoverCoordinator();
@@ -121,6 +128,28 @@ export function WebcamPopover({
 					{device.label}
 				</DropdownItem>
 			))}
+			{webcamEnabled && webcamResolution ? (
+				<>
+					<div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--launch-label)]">
+						{t("recording.webcamResolution", "Camera resolution")}
+					</div>
+					{WEBCAM_RESOLUTIONS.map((resolution) => (
+						<DropdownItem
+							key={resolution.id}
+							icon={<span className="inline-block w-4" />}
+							selected={webcamResolution.value === resolution.id}
+							onClick={() => webcamResolution.onChange(resolution.id)}
+							trailing={
+								<span className="ml-auto pl-2 text-[11px] text-[var(--launch-text-muted)]">
+									{resolution.aspect}
+								</span>
+							}
+						>
+							{`${resolution.width} × ${resolution.height}`}
+						</DropdownItem>
+					))}
+				</>
+			) : null}
 			{videoDevices.length === 0 && (
 				<div className="text-center text-xs text-[var(--launch-text-muted)] py-4">{t("recording.noWebcamsFound")}</div>
 			)}

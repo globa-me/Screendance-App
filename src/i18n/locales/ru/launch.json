@@ -29,6 +29,7 @@
 		"selectMicToEnable": "Выберите микрофон для записи звука",
 		"noMicrophonesFound": "Нет доступных микрофонов",
 		"webcam": "Веб-камера",
+		"webcamResolution": "Разрешение камеры",
 		"turnOffWebcam": "Выключить веб-камеру",
 		"hideFloatingWebcamPreview": "Скрыть предпросмотр",
 		"showFloatingWebcamPreview": "Включить предпросмотр",
@@ -50,8 +51,8 @@
 			"checkingTitle": "Поиск обновлений...",
 			"downloadingTitle": "Загрузка обновления...",
 			"errorTitle": "Ошибка при проверке обновления. Нажмите, чтобы повторить",
-			"upToDateTitle": "У вас актуальная версия Screendance App {{version}}.",
-			"availableTitle": "Доступна новая версия Screendance App {{version}}.",
+			"upToDateTitle": "У вас актуальная версия Screendance Legacy {{version}}.",
+			"availableTitle": "Доступна новая версия Screendance Legacy {{version}}.",
 			"availableGenericTitle": "Доступно обновление."
 		},
 		"audioMonitor": "Записываемый звук",
@@ -83,10 +84,10 @@
 		"share": "Поделиться"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "Screendance App нужно разрешение на запись экрана. Мы открыли настройки – включите доступ и перезапустите приложение.",
-		"screenRecordingMissing": "Доступа к записи экрана всё ещё нет. Мы снова открыли настройки. Разрешите доступ и перезапустите Screendance App.",
-		"accessibilityNeeded": "Разрешите Screendance App использовать универсальный доступ, чтобы отслеживать курсор. Мы открыли настройки – включите его и перезапустите приложение.",
-		"accessibilityMissing": "Разрешения для универсального доступа всё ещё нет. Включите его в настройках и перезапустите Screendance App.",
+		"screenRecordingNeeded": "Screendance Legacy нужно разрешение на запись экрана. Мы открыли настройки – включите доступ и перезапустите приложение.",
+		"screenRecordingMissing": "Доступа к записи экрана всё ещё нет. Мы снова открыли настройки. Разрешите доступ и перезапустите Screendance Legacy.",
+		"accessibilityNeeded": "Разрешите Screendance Legacy использовать универсальный доступ, чтобы отслеживать курсор. Мы открыли настройки – включите его и перезапустите приложение.",
+		"accessibilityMissing": "Разрешения для универсального доступа всё ещё нет. Включите его в настройках и перезапустите Screendance Legacy.",
 		"selectSource": "Выберите источник записи",
 		"systemAudioUnavailable": "Системные звуки недоступны для этого источника. Запись продолжится без их захвата.",
 		"microphoneDenied": "Нет доступа к микрофону. Запись продолжится без вашего голоса.",

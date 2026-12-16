@@ -88,7 +88,7 @@
 		"connectedZoomDuration": "Длительность интервала",
 		"connectedZoomEasing": "Кривая панорамирования",
 		"zoomEasingOptions": {
-			"recordly": "Screendance App",
+			"recordly": "Screendance Legacy",
 			"glide": "Плавно",
 			"smooth": "Мягко",
 			"snappy": "Резко",

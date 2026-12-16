@@ -88,7 +88,7 @@
 		"connectedZoomDuration": "連接縮放時間",
 		"connectedZoomEasing": "連接平移曲線",
 		"zoomEasingOptions": {
-			"recordly": "Screendance App",
+			"recordly": "Screendance Legacy",
 			"glide": "滑行",
 			"smooth": "平滑",
 			"snappy": "俐落",

@@ -50,8 +50,8 @@
 			"checkingTitle": "Verificando atualizações...",
 			"downloadingTitle": "Baixando atualização...",
 			"errorTitle": "Falha ao verificar atualizações. Clique para tentar novamente.",
-			"upToDateTitle": "Screendance App {{version}} está atualizado.",
-			"availableTitle": "Screendance App {{version}} está disponível.",
+			"upToDateTitle": "Screendance Legacy {{version}} está atualizado.",
+			"availableTitle": "Screendance Legacy {{version}} está disponível.",
 			"availableGenericTitle": "Há uma atualização disponível."
 		},
 		"audioMonitor": "Recording audio",
@@ -76,10 +76,10 @@
 		"share": "Compartilhar"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "O Screendance App precisa da permissão de Gravação de Tela antes de iniciar. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o Screendance App.",
-		"screenRecordingMissing": "A permissão de Gravação de Tela ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o Screendance App antes de gravar.",
-		"accessibilityNeeded": "O Screendance App também precisa da permissão de Acessibilidade para rastrear o cursor. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o Screendance App.",
-		"accessibilityMissing": "A permissão de Acessibilidade ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o Screendance App antes de gravar.",
+		"screenRecordingNeeded": "O Screendance Legacy precisa da permissão de Gravação de Tela antes de iniciar. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o Screendance Legacy.",
+		"screenRecordingMissing": "A permissão de Gravação de Tela ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o Screendance Legacy antes de gravar.",
+		"accessibilityNeeded": "O Screendance Legacy também precisa da permissão de Acessibilidade para rastrear o cursor. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o Screendance Legacy.",
+		"accessibilityMissing": "A permissão de Acessibilidade ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o Screendance Legacy antes de gravar.",
 		"selectSource": "Selecione uma fonte para gravar",
 		"systemAudioUnavailable": "O áudio do sistema não está disponível para esta fonte. A gravação continuará sem áudio do sistema.",
 		"microphoneDenied": "O acesso ao microfone foi negado. A gravação continuará sem áudio do microfone.",

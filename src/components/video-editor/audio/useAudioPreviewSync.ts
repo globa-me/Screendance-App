@@ -67,38 +67,7 @@ export function useAudioPreviewSync({
   const sourceAudioGainNodesRef = useRef<Map<string, GainNode>>(new Map());
   const sourceAudioElementRevokersRef = useRef<Map<string, () => void>>(new Map());
   const sourceAudioElementResourcesRef = useRef<Map<string, string>>(new Map());
-  const sourceAudioContextRef = useRef<AudioContext | null>(null);
-  const sourceAudioMasterGainRef = useRef<GainNode | null>(null);
-  const sourceAudioResumePromiseRef = useRef<Promise<void> | null>(null);
   const lastSourceAudioSyncTimeRef = useRef<number | null>(null);
-
-  const ensureSourceAudioContext = () => {
-    if (!sourceAudioContextRef.current) {
-      const context = new AudioContext({ latencyHint: "interactive" });
-      const masterGain = context.createGain();
-      masterGain.gain.value = 1;
-      masterGain.connect(context.destination);
-      sourceAudioContextRef.current = context;
-      sourceAudioMasterGainRef.current = masterGain;
-    }
-    return sourceAudioContextRef.current;
-  };
-
-  const ensureSourceAudioRunning = () => {
-    const context = ensureSourceAudioContext();
-    if (context.state === "running") {
-      return Promise.resolve();
-    }
-    if (!sourceAudioResumePromiseRef.current) {
-      sourceAudioResumePromiseRef.current = context
-        .resume()
-        .catch(() => undefined)
-        .finally(() => {
-          sourceAudioResumePromiseRef.current = null;
-        });
-    }
-    return sourceAudioResumePromiseRef.current;
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -237,11 +206,6 @@ export function useAudioPreviewSync({
       audio.volume = Math.max(0, Math.min(1, getSourceTrackPreviewGain(audioPath) * (isCurrentClipMuted ? 0 : previewVolume)));
     }
 
-    if (sourceAudioMasterGainRef.current) {
-      sourceAudioMasterGainRef.current.gain.value = isCurrentClipMuted
-        ? 0
-        : Math.max(0, Math.min(1, previewVolume));
-    }
 
     if (resolvedSourceTracks.length === 0) {
       lastSourceAudioSyncTimeRef.current = null;
@@ -288,16 +252,6 @@ export function useAudioPreviewSync({
       sourceAudioGainNodesRef.current.clear();
       sourceAudioElementRevokersRef.current.clear();
       sourceAudioElementResourcesRef.current.clear();
-      if (sourceAudioMasterGainRef.current) {
-        sourceAudioMasterGainRef.current.disconnect();
-        sourceAudioMasterGainRef.current = null;
-      }
-      const context = sourceAudioContextRef.current;
-      sourceAudioContextRef.current = null;
-      sourceAudioResumePromiseRef.current = null;
-      if (context) {
-        void context.close();
-      }
       lastSourceAudioSyncTimeRef.current = null;
     };
   }, []);
@@ -356,11 +310,6 @@ export function useAudioPreviewSync({
     const driftThreshold = isPlaying
       ? SOURCE_AUDIO_PREVIEW_PLAYING_SEEK_DRIFT_SECONDS
       : SOURCE_AUDIO_PREVIEW_PAUSED_SEEK_DRIFT_SECONDS;
-    if (sourceAudioMasterGainRef.current) {
-      sourceAudioMasterGainRef.current.gain.value = isCurrentClipMuted
-        ? 0
-        : Math.max(0, Math.min(1, previewVolume));
-    }
 
     for (const audio of sourceAudioElementsRef.current.values()) {
       const sourceAudioPath = audio.dataset.sourceAudioPath ?? "";
@@ -406,9 +355,13 @@ export function useAudioPreviewSync({
 
       const atEnd = audioDuration !== null && targetTime >= audioDuration;
       if (isPlaying && !beforeAudioStart && !atEnd) {
-        void ensureSourceAudioRunning().then(() => {
+        // Play the element directly. Playback used to wait for an AudioContext
+        // resume() first, although nothing is routed through Web Audio any more;
+        // after an output-device change (e.g. AirPods connecting) that promise
+        // could stay pending, leaving the editor silent until a restart.
+        if (audio.paused) {
           audio.play().catch(() => undefined);
-        });
+        }
       } else if (!audio.paused) {
         audio.pause();
       }
@@ -431,12 +384,10 @@ export function useAudioPreviewSync({
     if (!isPlaying || resolvedSourceTracks.length === 0) {
       return;
     }
-    void ensureSourceAudioRunning().then(() => {
-      for (const audio of sourceAudioElementsRef.current.values()) {
-        if (audio.paused) {
-          audio.play().catch(() => undefined);
-        }
+    for (const audio of sourceAudioElementsRef.current.values()) {
+      if (audio.paused) {
+        audio.play().catch(() => undefined);
       }
-    });
+    }
   }, [isPlaying, resolvedSourceTracks.length]);
 }

@@ -88,7 +88,7 @@
 		"connectedZoomDuration": "Duração do zoom conectado",
 		"connectedZoomEasing": "Curva de pan conectado",
 		"zoomEasingOptions": {
-			"recordly": "Screendance App",
+			"recordly": "Screendance Legacy",
 			"glide": "Glide",
 			"smooth": "Smooth",
 			"snappy": "Snappy",

@@ -735,7 +735,7 @@ export function createAutomationHost(options: {
 			const editor = options.getEditor();
 			return {
 				protocolVersion: AUTOMATION_PROTOCOL_VERSION,
-				app: "Screendance App",
+				app: "Screendance Legacy",
 				version: app.getVersion(),
 				pid: process.pid,
 				platform: process.platform,

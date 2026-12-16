@@ -22,6 +22,11 @@ import { useScopedT } from "../../contexts/I18nContext";
 import { useMicrophoneDevices } from "../../hooks/useMicrophoneDevices";
 import { useScreenRecorder } from "../../hooks/useScreenRecorder";
 import { useVideoDevices } from "../../hooks/useVideoDevices";
+import {
+	loadWebcamResolutionId,
+	saveWebcamResolutionId,
+	type WebcamResolutionId,
+} from "../../hooks/webcamConstraints";
 import { Button } from "../ui/button";
 import { useRecorderAutomation } from "./automation/useRecorderAutomation";
 import { HudInteractionContext } from "./contexts/HudInteractionContext";
@@ -156,6 +161,13 @@ function LaunchWindowContent() {
 		}
 	}, [automationControlled, selectedVideoDeviceId, setWebcamDeviceId]);
 
+	// Remembered across launches; read again by the recorder when a take starts.
+	const [webcamResolutionId, setWebcamResolutionIdState] =
+		useState<WebcamResolutionId>(loadWebcamResolutionId);
+	const setWebcamResolutionId = useCallback((id: WebcamResolutionId) => {
+		saveWebcamResolutionId(id);
+		setWebcamResolutionIdState(id);
+	}, []);
 	const {
 		showFloatingWebcamPreview,
 		setShowFloatingWebcamPreview,
@@ -507,6 +519,11 @@ function LaunchWindowContent() {
 					setSelectedVideoDeviceId(deviceId);
 					setWebcamDeviceId(deviceId);
 				}}
+				webcamResolution={
+					recording
+						? undefined
+						: { value: webcamResolutionId, onChange: setWebcamResolutionId }
+				}
 				trigger={
 					<Button
 						variant="ghost"

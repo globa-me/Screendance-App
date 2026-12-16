@@ -156,10 +156,10 @@ jobs:
 
       - name: Notarize, staple, and finalize macOS arm64 DMG
         run: |
-          xcrun notarytool submit 'release/Screendance App-arm64.dmg' \
+          xcrun notarytool submit 'release/Screendance Legacy-arm64.dmg' \
             --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" \
             --team-id "$APPLE_TEAM_ID" --wait
-          xcrun stapler staple 'release/Screendance App-arm64.dmg'
+          xcrun stapler staple 'release/Screendance Legacy-arm64.dmg'
           node scripts/finalize-macos-release.mjs release arm64
 
       - name: Smoke test packaged macOS arm64 paths

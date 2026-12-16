@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Screendance App",
-		"editorTitle": "Screendance App Editor",
+		"name": "Screendance Legacy",
+		"editorTitle": "Screendance Legacy Editor",
 		"subtitle": "Запись экрана и редактирование видео",
 		"language": "Язык",
 		"manageRecordings": "Открыть папку с записями"

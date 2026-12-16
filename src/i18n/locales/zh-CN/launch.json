@@ -50,8 +50,8 @@
 			"checkingTitle": "正在检查更新...",
 			"downloadingTitle": "正在下载更新...",
 			"errorTitle": "检查更新失败。点击重试。",
-			"upToDateTitle": "Screendance App {{version}} 已是最新版本。",
-			"availableTitle": "Screendance App {{version}} 可更新。",
+			"upToDateTitle": "Screendance Legacy {{version}} 已是最新版本。",
+			"availableTitle": "Screendance Legacy {{version}} 可更新。",
 			"availableGenericTitle": "有可用更新。"
 		},
 		"audioMonitor": "Recording audio",
@@ -76,10 +76,10 @@
 		"share": "共享"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "Screendance App 需要屏幕录制权限才能开始。系统设置已打开。启用后请退出并重新打开 Screendance App。",
-		"screenRecordingMissing": "屏幕录制权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 Screendance App。",
-		"accessibilityNeeded": "Screendance App 还需要辅助功能权限以跟踪光标。系统设置已打开。启用后请退出并重新打开 Screendance App。",
-		"accessibilityMissing": "辅助功能权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 Screendance App。",
+		"screenRecordingNeeded": "Screendance Legacy 需要屏幕录制权限才能开始。系统设置已打开。启用后请退出并重新打开 Screendance Legacy。",
+		"screenRecordingMissing": "屏幕录制权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 Screendance Legacy。",
+		"accessibilityNeeded": "Screendance Legacy 还需要辅助功能权限以跟踪光标。系统设置已打开。启用后请退出并重新打开 Screendance Legacy。",
+		"accessibilityMissing": "辅助功能权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 Screendance Legacy。",
 		"selectSource": "请选择要录制的源",
 		"systemAudioUnavailable": "此源不支持系统音频。将继续录制但不包含系统音频。",
 		"microphoneDenied": "麦克风访问被拒绝。将继续录制但不包含麦克风音频。",

@@ -381,7 +381,7 @@ export async function listCaptureSources(opts?: {
 	const ownWindowNames = new Set(
 		[
 			app.getName(),
-			"Screendance App",
+			"Screendance Legacy",
 			...BrowserWindow.getAllWindows().flatMap((win) => {
 				const title = win.getTitle().trim();
 				return title ? [title] : [];

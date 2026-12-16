@@ -597,6 +597,18 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	storeRecordedVideo: (videoData: ArrayBuffer, fileName: string) => {
 		return ipcRenderer.invoke("store-recorded-video", videoData, fileName);
 	},
+	openRecordingStream: (fileName: string) => {
+		return ipcRenderer.invoke("recording-stream-open", fileName);
+	},
+	appendRecordingStream: (streamId: string, chunk: Uint8Array) => {
+		return ipcRenderer.invoke("recording-stream-append", streamId, chunk);
+	},
+	closeRecordingStream: (streamId: string) => {
+		return ipcRenderer.invoke("recording-stream-close", streamId);
+	},
+	abortRecordingStream: (streamId: string) => {
+		return ipcRenderer.invoke("recording-stream-abort", streamId);
+	},
 	storeMicrophoneSidecar: (
 		audioData: ArrayBuffer,
 		videoPath: string,

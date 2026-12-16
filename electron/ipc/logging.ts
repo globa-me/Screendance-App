@@ -21,7 +21,7 @@ export function initializeLogger() {
 	try {
 		fs.writeFileSync(
 			logFile,
-			`=== Screendance App Logs Started at ${new Date().toISOString()} ===\n`,
+			`=== Screendance Legacy Logs Started at ${new Date().toISOString()} ===\n`,
 			"utf-8",
 		);
 	} catch (err) {

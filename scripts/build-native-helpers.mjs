@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { chmod, mkdir } from "node:fs/promises";
+import { chmod, copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 const projectRoot = process.cwd();
@@ -37,6 +38,9 @@ function getTargetConfigs() {
 const helpers = [
 	{
 		source: "ScreenCaptureKitRecorder.swift",
+		// Helpers with top-level code compile from several files only when the
+		// entry file is named main.swift, so these are staged in a temp dir.
+		extraSources: ["AudioTimelineCorrector.swift"],
 		output: "recordly-screencapturekit-helper",
 	},
 	{
@@ -53,6 +57,21 @@ const helpers = [
 	},
 ];
 
+async function stageHelperSources(helper) {
+	const sourcePath = path.join(nativeRoot, helper.source);
+	if (!helper.extraSources?.length) {
+		return { sources: [sourcePath], cleanup: async () => {} };
+	}
+	const stagingDir = await mkdtemp(path.join(os.tmpdir(), "screendance-native-"));
+	const mainPath = path.join(stagingDir, "main.swift");
+	await copyFile(sourcePath, mainPath);
+	const extras = helper.extraSources.map((source) => path.join(nativeRoot, source));
+	return {
+		sources: [mainPath, ...extras],
+		cleanup: () => rm(stagingDir, { recursive: true, force: true }),
+	};
+}
+
 const swiftcCheck = spawnSync("swiftc", ["--version"], { encoding: "utf8" });
 if (swiftcCheck.status !== 0) {
 	const details = [swiftcCheck.stderr, swiftcCheck.stdout].filter(Boolean).join("\n").trim();
@@ -64,17 +83,22 @@ for (const target of getTargetConfigs()) {
 	await mkdir(outputDir, { recursive: true });
 
 	for (const helper of helpers) {
-		const sourcePath = path.join(nativeRoot, helper.source);
 		const outputPath = path.join(outputDir, helper.output);
+		const { sources, cleanup } = await stageHelperSources(helper);
 
-		const result = spawnSync(
-			"swiftc",
-			["-O", "-target", target.swiftTarget, sourcePath, "-o", outputPath],
-			{
-				encoding: "utf8",
-				timeout: 120000,
-			},
-		);
+		let result;
+		try {
+			result = spawnSync(
+				"swiftc",
+				["-O", "-target", target.swiftTarget, ...sources, "-o", outputPath],
+				{
+					encoding: "utf8",
+					timeout: 120000,
+				},
+			);
+		} finally {
+			await cleanup();
+		}
 
 		if (result.status !== 0) {
 			const details = [result.stderr, result.stdout].filter(Boolean).join("\n").trim();

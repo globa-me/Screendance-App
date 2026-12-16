@@ -14,7 +14,7 @@
 
 | # | Проблема | Где | Статус vs 26.10 |
 |---|---|---|---|
-| A1 | **FFmpeg собран с `--enable-nonfree`** («not legally redistributable»). Касается не только MAS, но и уже опубликованных DMG/ZIP 1.7.0/1.7.1. | `node_modules/ffmpeg-static/ffmpeg` (arm64 6.0), `scripts/stage-macos-ffmpeg.mjs`; подтверждено в `release/notarized-v1.7.1/mac-arm64` | **Не исправлено** |
+| A1 | **FFmpeg собран с `--enable-nonfree`** («not legally redistributable»). Касается не только MAS, но и уже опубликованных DMG/ZIP 1.7.0/1.7.1. | `node_modules/ffmpeg-static/ffmpeg` (arm64 6.0), `scripts/stage-macos-ffmpeg.mjs`; подтверждено в `release/notarized-v1.7.1/mac-arm64` | **Исправлено в 1.8.0** (своя сборка FFmpeg без nonfree, `docs/releasing/ffmpeg.md`; для MAS GPL всё равно мешает) |
 | A2 | **AGPLv3-форк Recordly** — условия App Store конфликтуют с AGPL; нужно разрешение правообладателей Recordly (webadderall) на распространение через MAS. Сам владелец форка этого решить не может. | `LICENSE.md` | Не решено |
 | A3 | **Обои — по виду копии фирменных обоев Apple** (`sonoma-*`, `sequoia-*`, `ventura*`, `tahoe-*`, `ipad-17-*`; визуально проверены `sonoma-horizon`, `tahoe-light`). Использование изображений Apple — частая причина отказа (5.2.x) и риск само по себе. Происхождение `wallpaper*.jpg`, `luisdelrio.jpg` и др. тоже не задокументировано. | `public/wallpapers/` | Новое (в 26.10 — только «нужна инвентаризация») |
 | A4 | **Нет App Sandbox и MAS-таргета**: только Developer ID, DMG/ZIP; в entitlements нет `com.apple.security.app-sandbox`, `cs.disable-library-validation`, `allow-unsigned-executable-memory` и т. п. рассчитаны на внешнее распространение. | `electron-builder.json5`, `build/entitlements.mac*.plist` | Не начато |

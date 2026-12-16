@@ -63,8 +63,8 @@ function AppContent() {
 	useEffect(() => {
 		document.title =
 			windowType === "editor"
-				? t("app.editorTitle", "Screendance App Editor")
-				: t("app.name", "Screendance App");
+				? t("app.editorTitle", "Screendance Legacy Editor")
+				: t("app.name", "Screendance Legacy");
 	}, [windowType, t]);
 
 	switch (windowType) {
@@ -97,12 +97,12 @@ function AppContent() {
 					<div className="flex items-center gap-4 rounded-2xl border border-foreground/10 bg-foreground/5 px-6 py-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
 						<img
 							src={appIconSrc}
-							alt={t("app.name", "Screendance App")}
+							alt={t("app.name", "Screendance Legacy")}
 							className="h-12 w-12 rounded-xl"
 						/>
 						<div>
 							<h1 className="text-xl font-semibold tracking-tight">
-								{t("app.name", "Screendance App")}
+								{t("app.name", "Screendance Legacy")}
 							</h1>
 							<p className="text-sm text-foreground/65">
 								{t("app.subtitle", "Screen recording and editing")}

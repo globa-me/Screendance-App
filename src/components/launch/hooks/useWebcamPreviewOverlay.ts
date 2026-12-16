@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { buildWebcamConstraints } from "../../../hooks/webcamConstraints";
 import {
 	canShowFloatingWebcamPreview,
 	loadWebcamPreviewSize,
@@ -246,21 +247,11 @@ export function useWebcamPreviewOverlay({
 			}
 
 			try {
-				const previewStream = await navigator.mediaDevices.getUserMedia({
-					video: webcamDeviceId
-						? {
-								deviceId: { exact: webcamDeviceId },
-								width: { ideal: 320 },
-								height: { ideal: 320 },
-								frameRate: { ideal: 24, max: 30 },
-						  }
-						: {
-								width: { ideal: 320 },
-								height: { ideal: 320 },
-								frameRate: { ideal: 24, max: 30 },
-						  },
-					audio: false,
-				});
+				// Same size as the recording: the camera keeps the format of its first
+				// opener, so a small preview request made the webcam file 640x480.
+				const previewStream = await navigator.mediaDevices.getUserMedia(
+					buildWebcamConstraints(webcamDeviceId),
+				);
 
 				if (!mounted) {
 					previewStream.getTracks().forEach((track) => track.stop());

@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Screendance App",
-		"editorTitle": "Editor do Screendance App",
+		"name": "Screendance Legacy",
+		"editorTitle": "Editor do Screendance Legacy",
 		"subtitle": "Gravação e edição de tela",
 		"language": "Idioma",
 		"manageRecordings": "Abrir pasta de gravações"

@@ -75,7 +75,7 @@ async function readEndpoint(path: string) {
 		if ((error as NodeJS.ErrnoException).code === "ENOENT") {
 			throw new AutomationClientError(
 				"APP_NOT_RUNNING",
-				`No automation endpoint at ${path}. Start Screendance App with automation enabled or supply --endpoint.`,
+				`No automation endpoint at ${path}. Start Screendance Legacy with automation enabled or supply --endpoint.`,
 			);
 		}
 		throw new AutomationClientError(
@@ -173,7 +173,7 @@ async function requestOnce(
 					connected ? "CONNECTION_LOST" : "APP_NOT_RUNNING",
 					connected
 						? "Application connection was lost; inspect application state before retrying."
-						: "Cannot connect to Screendance App. Start the app with automation enabled or use --launch APP_PATH.",
+						: "Cannot connect to Screendance Legacy. Start the app with automation enabled or use --launch APP_PATH.",
 				),
 			),
 		);

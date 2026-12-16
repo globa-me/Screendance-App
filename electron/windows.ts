@@ -771,7 +771,7 @@ export function createEditorWindow(): BrowserWindow {
 		resizable: true,
 		alwaysOnTop: false,
 		skipTaskbar: false,
-		title: "Screendance App",
+		title: "Screendance Legacy",
 		show: false,
 		backgroundColor: "#000000",
 		webPreferences: {

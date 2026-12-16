@@ -44,7 +44,7 @@ async function confirmExtensionInstall(
 		cancelId: 1,
 		title: "Install Extension",
 		message: `Install ${description}?`,
-		detail: "Extensions run inside the editor with the same access as Screendance App itself: they can read your recordings and projects and use editor features. Install only extensions from authors you trust.",
+		detail: "Extensions run inside the editor with the same access as Screendance Legacy itself: they can read your recordings and projects and use editor features. Install only extensions from authors you trust.",
 	};
 	const result = window
 		? await dialog.showMessageBox(window, options)

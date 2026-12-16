@@ -61,6 +61,7 @@ import {
 	waitForFfmpegCaptureStop,
 } from "../recording/ffmpeg";
 import { emitRecordingSourceUnavailable } from "../recording/events";
+import { StreamingFileWriter } from "../recording/streamingFileWriter";
 import {
 	attachNativeCaptureLifecycle,
 	finalizeStoredVideo,
@@ -462,6 +463,12 @@ function processNativeCaptureOutputLines(
 			continue;
 		}
 
+		if (line.startsWith("AUDIO_TIMELINE ")) {
+			// Per-track summary of the helper's clock-drift/gap corrections
+			// (AudioTimelineCorrector.swift); kept in screendance.log.
+			console.log(`[native-capture] ${line}`);
+		}
+
 		if (line.startsWith("AUDIO_LEVEL ")) {
 			try {
 				emitRecordingAudioLevels(JSON.parse(line.slice("AUDIO_LEVEL ".length)));
@@ -771,7 +778,7 @@ export function registerRecordingHandlers(
 					return {
 						success: false,
 						message:
-							"Cannot record Screendance App windows. Please select another app window.",
+							"Cannot record Screendance Legacy windows. Please select another app window.",
 					};
 				}
 
@@ -891,8 +898,8 @@ export function registerRecordingHandlers(
 						type: "warning",
 						title: "Screen Recording Permission Required",
 						message:
-							"Screendance App needs screen recording permission to capture your screen.",
-						detail: "Please open System Settings > Privacy & Security > Screen Recording, make sure Screendance App is toggled ON, then try recording again.",
+							"Screendance Legacy needs screen recording permission to capture your screen.",
+						detail: "Please open System Settings > Privacy & Security > Screen Recording, make sure Screendance Legacy is toggled ON, then try recording again.",
 						buttons: ["Open System Settings", "Cancel"],
 						defaultId: 0,
 						cancelId: 1,
@@ -924,8 +931,8 @@ export function registerRecordingHandlers(
 					const { response } = await dialog.showMessageBox({
 						type: "warning",
 						title: "Microphone Permission Required",
-						message: "Screendance App needs microphone permission to record audio.",
-						detail: "Please open System Settings > Privacy & Security > Microphone, make sure Screendance App is toggled ON, then try recording again.",
+						message: "Screendance Legacy needs microphone permission to record audio.",
+						detail: "Please open System Settings > Privacy & Security > Microphone, make sure Screendance Legacy is toggled ON, then try recording again.",
 						buttons: ["Open System Settings", "Cancel"],
 						defaultId: 0,
 						cancelId: 1,
@@ -1491,7 +1498,7 @@ export function registerRecordingHandlers(
 			) {
 				return {
 					success: false,
-					message: "Cannot record Screendance App windows. Please select another app window.",
+					message: "Cannot record Screendance Legacy windows. Please select another app window.",
 				};
 			}
 
@@ -1970,6 +1977,33 @@ export function registerRecordingHandlers(
 			}
 		},
 	);
+
+	const webcamStreamWriter = new StreamingFileWriter(getRecordingsDir);
+	ipcMain.handle("recording-stream-open", (_, fileName: string) =>
+		webcamStreamWriter.open(fileName),
+	);
+	ipcMain.handle("recording-stream-append", (_, streamId: string, chunk: Uint8Array) =>
+		webcamStreamWriter.append(streamId, chunk),
+	);
+	ipcMain.handle("recording-stream-abort", (_, streamId: string) =>
+		webcamStreamWriter.abort(streamId),
+	);
+	ipcMain.handle("recording-stream-close", async (_, streamId: string) => {
+		const closed = await webcamStreamWriter.close(streamId);
+		if (!closed.success) return closed;
+		try {
+			// Same post-processing as store-recorded-video.
+			return await finalizeStoredVideo(closed.path);
+		} catch (error) {
+			console.error("Failed to finalize streamed video:", error);
+			return {
+				success: false,
+				path: closed.path,
+				message: `Saved ${path.basename(closed.path)} could not be validated`,
+				error: String(error),
+			};
+		}
+	});
 
 	ipcMain.handle("store-recorded-video", async (_, videoData: ArrayBuffer, fileName: string) => {
 		try {

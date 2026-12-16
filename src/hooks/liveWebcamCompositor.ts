@@ -35,6 +35,9 @@ export class LiveWebcamCompositor {
 			throw new Error("Canvas 2D context is unavailable for the webcam compositor.");
 		}
 		this.context = context;
+		// The camera frame is usually larger than the output (1920×1440 → 1280×960).
+		this.context.imageSmoothingEnabled = true;
+		this.context.imageSmoothingQuality = "high";
 		this.video = document.createElement("video");
 		this.video.muted = true;
 		this.video.playsInline = true;

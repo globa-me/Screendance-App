@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "Screendance App",
-		"editorTitle": "Editor Screendance App",
+		"name": "Screendance Legacy",
+		"editorTitle": "Editor Screendance Legacy",
 		"subtitle": "Registrazione e modifica dello schermo",
 		"language": "Lingua",
 		"manageRecordings": "Apri cartella registrazioni"

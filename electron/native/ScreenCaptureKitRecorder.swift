@@ -52,6 +52,9 @@ final class ScreenCaptureRecorder: NSObject, SCStreamOutput, SCStreamDelegate {
 	private var firstSampleTime: CMTime = .zero
 	private var firstSystemAudioSampleTime: CMTime?
 	private var firstMicrophoneSampleTime: CMTime?
+	/// One per audio writer input; see AudioTimelineCorrector.swift.
+	private var audioTimelineCorrectors: [ObjectIdentifier: AudioTimelineCorrector] = [:]
+	private var audioTimelineLabels: [ObjectIdentifier: String] = [:]
 	private var lastSampleBuffer: CMSampleBuffer?
 	private var lastVideoPresentationTime: CMTime = .zero
 	private var lastVideoDuration: CMTime = .zero
@@ -198,6 +201,8 @@ final class ScreenCaptureRecorder: NSObject, SCStreamOutput, SCStreamDelegate {
 		microphoneOutputURL = nil
 		firstSystemAudioSampleTime = nil
 		firstMicrophoneSampleTime = nil
+		audioTimelineCorrectors = [:]
+		audioTimelineLabels = [:]
 
 		guard let assistant = AVOutputSettingsAssistant(preset: .preset3840x2160) else {
 			throw NSError(domain: "RecordlyCapture", code: 5, userInfo: [NSLocalizedDescriptionKey: "Unable to create output settings assistant"])
@@ -708,6 +713,8 @@ final class ScreenCaptureRecorder: NSObject, SCStreamOutput, SCStreamDelegate {
 		microphoneOnlyInput?.markAsFinished()
 		await microphoneOnlyWriter?.finishWriting()
 
+		reportAudioTimelineCorrections()
+
 		let path = outputURL?.path ?? ""
 		assetWriter = nil
 		videoInput = nil
@@ -723,6 +730,8 @@ final class ScreenCaptureRecorder: NSObject, SCStreamOutput, SCStreamDelegate {
 		firstSystemAudioSampleTime = nil
 		firstMicrophoneSampleTime = nil
 		firstInlineAudioSampleTime = nil
+		audioTimelineCorrectors = [:]
+		audioTimelineLabels = [:]
 		lastSampleBuffer = nil
 		lastVideoPresentationTime = .zero
 		lastVideoDuration = .zero
@@ -875,22 +884,121 @@ final class ScreenCaptureRecorder: NSObject, SCStreamOutput, SCStreamDelegate {
 	}
 
 	private func appendAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer, to input: AVAssetWriterInput, firstSampleTime: inout CMTime?, presentationTime: CMTime) {
-		guard input.isReadyForMoreMediaData else { return }
+		let frameCount = CMSampleBufferGetNumSamples(sampleBuffer)
+		guard frameCount > 0 else { return }
 
 		if firstSampleTime == nil {
 			firstSampleTime = presentationTime
 		}
 
-		// presentationTime is already relative to the video's first frame
-		// (computed by adjustedPresentationTime), so use it directly.
-		let timing = CMSampleTimingInfo(duration: sampleBuffer.duration, presentationTimeStamp: presentationTime, decodeTimeStamp: sampleBuffer.decodeTimeStamp)
-		if let retimedSampleBuffer = try? CMSampleBuffer(copying: sampleBuffer, withNewTiming: [timing]) {
-			let appended = input.append(retimedSampleBuffer)
-			if appended, input === inlineAudioInput {
-				lastInlineAudioPresentationTime = presentationTime
-				lastInlineAudioDuration = sampleBuffer.duration
-			}
+		// presentationTime is relative to the video's first frame (computed by
+		// adjustedPresentationTime) and follows the host clock. AVAssetWriter
+		// ignores timestamp gaps and writes samples back to back, so the
+		// corrector keeps the written sample count on that clock.
+		let key = ObjectIdentifier(input)
+		let sampleRate = Self.sampleRate(of: sampleBuffer)
+		var corrector = audioTimelineCorrectors[key] ?? AudioTimelineCorrector(sampleRate: sampleRate)
+		if audioTimelineLabels[key] == nil {
+			audioTimelineLabels[key] = audioTimelineLabel(for: input)
 		}
+		defer { audioTimelineCorrectors[key] = corrector }
+
+		guard input.isReadyForMoreMediaData else {
+			// Lost buffer: the next one is planned against the unchanged
+			// written end, so its gap is filled with silence.
+			return
+		}
+
+		let action = corrector.plan(bufferStartSeconds: presentationTime.seconds, frameCount: frameCount)
+		let outputTime = CMTime(seconds: corrector.nextOutputSeconds, preferredTimescale: CMTimeScale(sampleRate.rounded()))
+		let layout = AudioTimelineBuffers.layout(of: sampleBuffer)
+
+		var buffers: [CMSampleBuffer] = []
+		switch action {
+		case .skip:
+			corrector.didSkip(frames: frameCount)
+			return
+		case .pass:
+			if let retimed = AudioTimelineBuffers.retimed(sampleBuffer, at: outputTime) { buffers = [retimed] }
+		case .insertSilence(let silenceFrames):
+			if let layout,
+			   let silence = AudioTimelineBuffers.makeSilence(frames: silenceFrames, layout: layout, like: sampleBuffer, at: outputTime) {
+				buffers.append(silence)
+			}
+			let afterSilence = CMTime(seconds: corrector.nextOutputSeconds + Double(buffers.isEmpty ? 0 : silenceFrames) / sampleRate, preferredTimescale: CMTimeScale(sampleRate.rounded()))
+			if let retimed = AudioTimelineBuffers.retimed(sampleBuffer, at: afterSilence) { buffers.append(retimed) }
+		case .stretch(let delta):
+			if let layout, let channels = AudioTimelineBuffers.channels(of: sampleBuffer, layout: layout) {
+				let stretched = channels.map { AudioTimelineCorrector.resample($0, to: frameCount + delta) }
+				if let buffer = AudioTimelineBuffers.makeBuffer(channels: stretched, layout: layout, like: sampleBuffer, at: outputTime) {
+					buffers = [buffer]
+				}
+			}
+			if buffers.isEmpty, let retimed = AudioTimelineBuffers.retimed(sampleBuffer, at: outputTime) { buffers = [retimed] }
+		case .dropLeading(let dropFrames):
+			if let layout, let channels = AudioTimelineBuffers.channels(of: sampleBuffer, layout: layout) {
+				let trimmed = channels.map { Array($0.dropFirst(dropFrames)) }
+				if let buffer = AudioTimelineBuffers.makeBuffer(channels: trimmed, layout: layout, like: sampleBuffer, at: outputTime) {
+					buffers = [buffer]
+				}
+			}
+			if buffers.isEmpty, let retimed = AudioTimelineBuffers.retimed(sampleBuffer, at: outputTime) { buffers = [retimed] }
+		}
+
+		var writtenFrames = 0
+		var lastAppended: CMSampleBuffer?
+		for buffer in buffers {
+			guard input.isReadyForMoreMediaData, input.append(buffer) else { break }
+			writtenFrames += CMSampleBufferGetNumSamples(buffer)
+			lastAppended = buffer
+		}
+		// Record what was really written; a planned action that fell back to
+		// the unchanged buffer only counts as written frames.
+		let effectiveAction: AudioTimelineCorrector.Action
+		switch action {
+		case .insertSilence(let silence) where buffers.count == 2 && writtenFrames == silence + frameCount:
+			effectiveAction = action
+		case .stretch(let delta) where writtenFrames == frameCount + delta:
+			effectiveAction = action
+		case .dropLeading(let drop) where writtenFrames == frameCount - drop:
+			effectiveAction = action
+		default:
+			effectiveAction = .pass
+		}
+		corrector.didWrite(frames: writtenFrames, for: effectiveAction)
+
+		if let lastAppended, input === inlineAudioInput {
+			lastInlineAudioPresentationTime = lastAppended.presentationTimeStamp
+			lastInlineAudioDuration = CMTime(value: CMTimeValue(CMSampleBufferGetNumSamples(lastAppended)), timescale: CMTimeScale(sampleRate.rounded()))
+		}
+	}
+
+	private static func sampleRate(of sampleBuffer: CMSampleBuffer) -> Double {
+		if let format = CMSampleBufferGetFormatDescription(sampleBuffer),
+		   let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
+		   asbd.mSampleRate > 0 {
+			return asbd.mSampleRate
+		}
+		return 48_000
+	}
+
+	private func audioTimelineLabel(for input: AVAssetWriterInput) -> String {
+		if input === microphoneOnlyInput { return "microphone" }
+		if input === systemAudioInput { return "system" }
+		if input === inlineAudioInput { return "inline" }
+		return "audio"
+	}
+
+	/// Prints what the correctors changed, for diagnostics (see recording.ts).
+	private func reportAudioTimelineCorrections() {
+		for (key, corrector) in audioTimelineCorrectors {
+			let stats = corrector.stats
+			let rate = corrector.sampleRate
+			let label = audioTimelineLabels[key] ?? "audio"
+			let json = "{\"track\":\"\(label)\",\"sampleRate\":\(Int(rate)),\"writtenSeconds\":\(String(format: "%.3f", Double(stats.writtenFrames) / rate)),\"stretchedInFrames\":\(stats.stretchedInFrames),\"stretchedOutFrames\":\(stats.stretchedOutFrames),\"silenceSeconds\":\(String(format: "%.3f", Double(stats.silenceFrames) / rate)),\"trimmedSeconds\":\(String(format: "%.3f", Double(stats.trimmedFrames) / rate))}"
+			print("AUDIO_TIMELINE \(json)")
+		}
+		fflush(stdout)
 	}
 
 	private static func audioOutputSettings(bitRate: Int) -> [String: Any] {
